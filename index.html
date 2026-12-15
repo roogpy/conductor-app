@@ -32,7 +32,6 @@
         <label>Plataforma
           <select id="g-plataforma">
             <option value="uber">Uber</option>
-            <option value="muv">MUV</option>
             <option value="bolt">Bolt</option>
           </select>
         </label>
@@ -113,6 +112,26 @@
     </div>
   </section>
 </main>
+
+<!-- EDITAR REGISTRO -->
+<dialog id="dlg-editar" class="tarjeta" aria-labelledby="ed-titulo">
+  <form id="form-editar">
+    <h2 id="ed-titulo">Editar</h2>
+    <div class="fila">
+      <label>Fecha <input type="date" id="ed-fecha" required></label>
+      <label><span id="ed-tipo-etiqueta">Plataforma</span> <select id="ed-tipo"></select></label>
+    </div>
+    <div class="fila">
+      <label>Monto (₲) <input type="text" id="ed-monto" inputmode="numeric" autocomplete="off" required></label>
+      <label id="ed-campo-viajes">Viajes <input type="number" id="ed-viajes" min="0" inputmode="numeric" placeholder="opcional"></label>
+      <label id="ed-campo-nota">Nota <input type="text" id="ed-nota" maxlength="60" placeholder="opcional"></label>
+    </div>
+    <div class="fila acciones">
+      <button type="button" id="ed-cancelar" class="btn gris">Cancelar</button>
+      <button type="submit" class="btn verde">Guardar</button>
+    </div>
+  </form>
+</dialog>
 
 <nav class="nav-inferior">
   <button data-tab="hoy" class="activa" type="button">📝<span>Hoy</span></button>

@@ -118,13 +118,13 @@ input:focus, select:focus { outline: 2px solid var(--acento); border-color: tran
 .chip.bolt { background: var(--bolt); }
 .chip.gasto { background: #f0b27a; }
 
-.detalle { flex: 1; min-width: 0; }
+.detalle { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .detalle small { display: block; color: var(--texto-suave); font-size: .75rem; }
 .monto { font-weight: 700; white-space: nowrap; }
 .monto.positivo { color: var(--verde); }
 .monto.negativo { color: var(--rojo); }
 
-.borrar {
+.borrar, .editar {
   background: none;
   border: none;
   color: var(--texto-suave);
@@ -133,6 +133,23 @@ input:focus, select:focus { outline: 2px solid var(--acento); border-color: tran
   padding: 4px 6px;
 }
 .borrar:hover { color: var(--rojo); }
+/* Los dos botones van juntos: sin esto la fila no entra en un celular angosto. */
+.editar { margin-right: -10px; }
+.registro .editar, .registro .borrar { flex: none; padding: 4px; }
+.registro .chip { padding: 3px 6px; }
+.grupo-dia .registro, .lista li.registro { gap: 8px; }
+
+dialog.tarjeta {
+  width: calc(100% - 24px);
+  max-width: 480px;
+  margin: auto;
+  color: var(--texto);
+}
+dialog.tarjeta::backdrop { background: rgba(0, 0, 0, .6); }
+.fila > label[hidden] { display: none; }
+.fila > label { min-width: 0; }
+.fila.acciones { margin: 14px 0 0; }
+.fila.acciones .btn { flex: 1; padding: 12px; font-size: 1rem; }
 
 .grupo-dia { margin-bottom: 14px; }
 .grupo-dia h3 {

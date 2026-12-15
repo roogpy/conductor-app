@@ -1,9 +1,10 @@
 // ---------- Datos ----------
 const STORE_KEY = 'conductor-registros-v1';
 
+// MUV ya no se ofrece al cargar, pero sigue aca para mostrar los registros viejos.
 const PLATAFORMAS = {
   uber: { nombre: 'Uber', color: 'var(--uber)' },
-  muv:  { nombre: 'MUV',  color: 'var(--muv)' },
+  muv:  { nombre: 'MUV',  color: 'var(--muv)', retirada: true },
   bolt: { nombre: 'Bolt', color: 'var(--bolt)' },
 };
 
@@ -106,6 +107,7 @@ function conSeparadorMiles(input) {
 
 conSeparadorMiles(document.getElementById('g-monto'));
 conSeparadorMiles(document.getElementById('e-monto'));
+conSeparadorMiles(document.getElementById('ed-monto'));
 
 // ---------- Alta y baja de registros ----------
 document.getElementById('form-ganancia').addEventListener('submit', e => {
@@ -151,6 +153,60 @@ function borrarRegistro(id) {
   renderTodo();
 }
 
+// ---------- Edición de registros ----------
+let editandoId = null;
+
+function abrirEdicion(id) {
+  const r = registros.find(x => x.id === id);
+  if (!r) return;
+  editandoId = id;
+  const esGanancia = r.tipo === 'ganancia';
+
+  // Una plataforma retirada solo aparece si el registro ya la tenia.
+  const opciones = esGanancia
+    ? Object.keys(PLATAFORMAS)
+      .filter(p => !PLATAFORMAS[p].retirada || p === r.plataforma)
+      .map(p => [p, PLATAFORMAS[p].nombre])
+    : Object.entries(CATEGORIAS);
+  const sel = document.getElementById('ed-tipo');
+  sel.innerHTML = '';
+  opciones.forEach(([valor, nombre]) => sel.appendChild(new Option(nombre, valor)));
+  sel.value = esGanancia ? r.plataforma : r.categoria;
+
+  document.getElementById('ed-titulo').textContent = esGanancia ? 'Editar ganancia' : 'Editar gasto';
+  document.getElementById('ed-tipo-etiqueta').textContent = esGanancia ? 'Plataforma' : 'Categoría';
+  document.getElementById('ed-campo-viajes').hidden = !esGanancia;
+  document.getElementById('ed-campo-nota').hidden = esGanancia;
+  document.getElementById('ed-fecha').value = r.fecha;
+  document.getElementById('ed-monto').value = formatoMiles(r.monto);
+  document.getElementById('ed-viajes').value = r.viajes || '';
+  document.getElementById('ed-nota').value = r.nota || '';
+  document.getElementById('dlg-editar').showModal();
+}
+
+document.getElementById('form-editar').addEventListener('submit', e => {
+  e.preventDefault();
+  const r = registros.find(x => x.id === editandoId);
+  const monto = montoDe(document.getElementById('ed-monto'));
+  if (!r || !monto || monto <= 0) return;
+  r.fecha = document.getElementById('ed-fecha').value;
+  r.monto = monto;
+  if (r.tipo === 'ganancia') {
+    r.plataforma = document.getElementById('ed-tipo').value;
+    r.viajes = Number(document.getElementById('ed-viajes').value) || null;
+  } else {
+    r.categoria = document.getElementById('ed-tipo').value;
+    r.nota = document.getElementById('ed-nota').value.trim() || null;
+  }
+  guardar();
+  document.getElementById('dlg-editar').close();
+  renderTodo();
+});
+
+document.getElementById('ed-cancelar').addEventListener('click', () => {
+  document.getElementById('dlg-editar').close();
+});
+
 // ---------- Render: fila de registro ----------
 function filaRegistro(r, conFecha) {
   const li = document.createElement('li');
@@ -183,13 +239,20 @@ function filaRegistro(r, conFecha) {
   monto.className = 'monto ' + (r.tipo === 'ganancia' ? 'positivo' : 'negativo');
   monto.textContent = (r.tipo === 'ganancia' ? '+' : '−') + fmt(r.monto);
 
+  const btnEditar = document.createElement('button');
+  btnEditar.className = 'editar';
+  btnEditar.textContent = '✏️';
+  btnEditar.title = 'Editar';
+  btnEditar.setAttribute('aria-label', 'Editar');
+  btnEditar.addEventListener('click', () => abrirEdicion(r.id));
+
   const btn = document.createElement('button');
   btn.className = 'borrar';
   btn.textContent = '🗑';
   btn.title = 'Borrar';
   btn.addEventListener('click', () => borrarRegistro(r.id));
 
-  li.append(chip, det, monto, btn);
+  li.append(chip, det, monto, btnEditar, btn);
   return li;
 }
 
